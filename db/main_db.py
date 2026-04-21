@@ -1,41 +1,51 @@
-# Реляционные (SQL) | Нереляционные (NoSQL)
-
 import sqlite3
 
-from config import path_db
-from db import queries
-
-
+path_db = 'students.db'
 
 def init_db():
-    conn = sqlite3.connect(path_db)     # Соединение к БД
-    cursor = conn.cursor()              # Исполнитель который относит запросы к БД
-    cursor.execute(queries.tasks_table)
-    # cursor.execute('select * from tasks')
-    conn.commit()                       # Зафиксировать измения в БД
-    conn.close()                        # Закрываем соедение
-
+    with sqlite3.connect(path_db) as conn:
+        cursor = conn.cursor()
+        cursor.execute("CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY, task TEXT, completed INTEGER)")
+        conn.commit()
 
 def add_task(task):
-    conn = sqlite3.connect(path_db)
-    cursor = conn.cursor()        
-    cursor.execute(queries.insert_task, (task, ))
-    conn.commit()
-    task_id = cursor.lastrowid
-    conn.close()                        
-    return task_id
-
+    with sqlite3.connect(path_db) as conn:
+        cursor = conn.cursor()        
+        cursor.execute("INSERT INTO tasks (task, completed) VALUES (?, 0)", (task, ))
+        conn.commit()
+        return cursor.lastrowid
 
 def update_task(task_id, new_task):
-    conn = sqlite3.connect(path_db)
-    cursor = conn.cursor()        
-    cursor.execute(queries.update_task, (new_task, task_id))
-    conn.commit()
-    conn.close()                        
+    with sqlite3.connect(path_db) as conn:
+        cursor = conn.cursor()        
+        cursor.execute("UPDATE tasks SET task = ? WHERE id = ?", (new_task, task_id))
+        conn.commit()
+
+def update_task_status(task_id, completed):
+    with sqlite3.connect(path_db) as conn:
+        cursor = conn.cursor()
+        cursor.execute("UPDATE tasks SET completed = ? WHERE id = ?", (1 if completed else 0, task_id))
+        conn.commit()
+
+def get_tasks(filter_type):
+    with sqlite3.connect(path_db) as conn:
+        cursor = conn.cursor()        
+        if filter_type == 'all':
+            cursor.execute("SELECT * FROM tasks")
+        elif filter_type == 'completed':
+            cursor.execute("SELECT * FROM tasks WHERE completed = 1")
+        elif filter_type == 'uncompleted':
+            cursor.execute("SELECT * FROM tasks WHERE completed = 0")
+        return cursor.fetchall()
 
 def delete_task(task_id):
-    conn = sqlite3.connect(path_db)
-    cursor = conn.cursor()        
-    cursor.execute(queries.delete_task, (task_id, ))
-    conn.commit()
-    conn.close()
+    with sqlite3.connect(path_db) as conn:
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+        conn.commit()
+
+def delete_completed_tasks():
+    with sqlite3.connect(path_db) as conn:
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM tasks WHERE completed = 1")
+        conn.commit()

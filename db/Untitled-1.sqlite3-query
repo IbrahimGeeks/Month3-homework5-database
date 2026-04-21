@@ -1,0 +1,22 @@
+-- database: /Users/paradox/Desktop/Homework_db/db/todo.db
+
+SELECT * FROM tasks;
+CREATE TABLE IF NOT EXISTS test (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    number INTEGER NOT NULL
+);
+
+SELECT * FROM test;
+
+INSERT INTO test (name, number) VALUES ('Ibrahim', 20);
+INSERT INTO test (name, number) VALUES ('Paradox', 25);
+
+UPDATE test SET number = 999200622 WHERE name = 'Ibrahim';
+
+SELECT * FROM test;
+
+select * from test where name = 'Ibrahim';
+
+DELETE FROM test WHERE name = 'Paradox';
+
